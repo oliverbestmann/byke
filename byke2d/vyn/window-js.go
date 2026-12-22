@@ -24,7 +24,8 @@ func NewWindow(width, height int, title string, resizable bool) (Window, error) 
 	document.Get("body").Call("appendChild", canvas)
 	document.Set("title", title)
 
-	canvas.Set("style", "width:100vw; height:100vh")
+	// dvh is the height next to the address bar on phones, vh is behind it
+	canvas.Set("style", "width:100vw; height:100vh; height:100dvh")
 
 	win := &jsWindow{
 		canvas: canvas,
@@ -128,12 +129,11 @@ func (g *jsWindow) ShouldClose() bool {
 }
 
 func (g *jsWindow) GetSize() (uint32, uint32) {
+	// the size on the page, any other size would stretch the picture
 	ratio := g.deviceScale()
-
-	vv := js.Global().Get("visualViewport")
-	width := vv.Get("width").Int()
-	height := vv.Get("height").Int()
-	return uint32(float64(width) * ratio), uint32(float64(height) * ratio)
+	width := g.canvas.Get("clientWidth").Float()
+	height := g.canvas.Get("clientHeight").Float()
+	return uint32(width * ratio), uint32(height * ratio)
 }
 
 func (g *jsWindow) deviceScale() float64 {
@@ -197,14 +197,9 @@ func (g *jsWindow) Run(render func(inputState UpdateInputState) error) error {
 }
 
 func (g *jsWindow) resizeCanvas() {
-	vv := js.Global().Get("visualViewport")
-	viewWidth := vv.Get("width").Float()
-	viewHeight := vv.Get("height").Float()
-
-	ratio := g.deviceScale()
-
-	g.canvas.Set("width", viewWidth*ratio)
-	g.canvas.Set("height", viewHeight*ratio)
+	width, height := g.GetSize()
+	g.canvas.Set("width", width)
+	g.canvas.Set("height", height)
 }
 
 func (g *jsWindow) SetCursorGrab(grab bool) {
