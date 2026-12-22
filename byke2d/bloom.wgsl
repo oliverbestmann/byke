@@ -134,10 +134,13 @@ fn sample_input_13_tap(uv: vec2<f32>) -> vec3<f32> {
         return group0 + group1 + group2 + group3 + group4;
     }
 
-    var sample = (a + c + g + i) * 0.03125;
-    sample += (b + d + f + h) * 0.0625;
-    sample += (e + j + k + l + m) * 0.125;
-    return sample;
+    @if(!FIRST_DOWNSAMPLE)
+    {
+        var sample = (a + c + g + i) * 0.03125;
+        sample += (b + d + f + h) * 0.0625;
+        sample += (e + j + k + l + m) * 0.125;
+        return sample;
+    }
 }
 
 // [COD] slide 162
