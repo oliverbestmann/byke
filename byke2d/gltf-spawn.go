@@ -405,7 +405,7 @@ func (sc *spawnContext) materialAt(matId gltf.Ref) StandardMaterial {
 		}
 
 		m.Metallic = derefOr(mr.MetallicFactor, 1.0)
-		m.PerceptualRoughness = sqr(derefOr(mr.RoughnessFactor, 1.0))
+		m.PerceptualRoughness = derefOr(mr.RoughnessFactor, 1.0)
 
 		if rmTex := mr.MetallicRoughnessTexture; rmTex != nil {
 			// factors are linear
@@ -419,7 +419,7 @@ func (sc *spawnContext) materialAt(matId gltf.Ref) StandardMaterial {
 	}
 
 	if oc := mat.OcclusionTexture; oc != nil {
-		m.OcclusionTexture = sc.textureAt(oc.Index, false)
+		m.OcclusionTexture = sc.textureAt(oc.Index, true)
 	}
 
 	if em := mat.EmissiveTexture; em != nil {
@@ -434,10 +434,6 @@ func (sc *spawnContext) materialAt(matId gltf.Ref) StandardMaterial {
 	}
 
 	return m
-}
-
-func sqr(value float32) float32 {
-	return value * value
 }
 
 func (sc *spawnContext) textureAt(texId gltf.Ref, linearColors bool) *Texture {
