@@ -8,12 +8,12 @@ func (lhs Vec3f) Cross(rhs Vec3f) Vec3f {
 	}
 }
 
+// AnyOrthonormalVector returns a unit vector orthogonal to this vector,
+// which must be a unit vector too.
 func (lhs Vec3f) AnyOrthonormalVector() Vec3f {
-	var sign float64
-	switch {
-	case lhs.Z > 0:
-		sign = 1
-	case lhs.Z < 0:
+	// zero must have a sign too, or vectors in the xy plane divide by zero
+	sign := float64(1)
+	if lhs.Z < 0 {
 		sign = -1
 	}
 
@@ -23,6 +23,6 @@ func (lhs Vec3f) AnyOrthonormalVector() Vec3f {
 	return Vec3f{
 		float32(b),
 		float32(sign + float64(lhs.Y*lhs.Y)*a),
-		-lhs.Z,
+		-lhs.Y,
 	}
 }
