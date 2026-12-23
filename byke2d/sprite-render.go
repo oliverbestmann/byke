@@ -19,12 +19,16 @@ func valueOr[T comparable](first, fallback T) T {
 func queueSpritesSystem(
 	sprites *ExtractedSprites,
 	viewsQuery byke.Query[struct {
-		_            byke.With[Camera]
+		Camera       Camera
 		RenderLayers RenderLayers
 		RenderPhase  *SortableRenderPhase[Transparent]
 	}],
 ) {
 	for view := range viewsQuery.Items() {
+		if view.Camera.Inactive {
+			continue
+		}
+
 		for idx := range sprites.Sprites {
 			sp := &sprites.Sprites[idx]
 			if !view.RenderLayers.Intersects(sp.RenderLayers) {

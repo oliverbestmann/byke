@@ -150,7 +150,7 @@ func queueMeshInstancesSystem(
 	meshes *ExtractedMeshes,
 	meshKeyArea *byke.Local[Area[MeshKey]],
 	viewsQuery byke.Query[struct {
-		_            byke.With[Camera]
+		Camera       Camera
 		Transform    GlobalTransform
 		Transform2   Transform
 		RenderLayers RenderLayers
@@ -162,6 +162,10 @@ func queueMeshInstancesSystem(
 	meshKeyArea.Value.Tick()
 
 	for view := range viewsQuery.Items() {
+		if view.Camera.Inactive {
+			continue
+		}
+
 		// forward axis of camera, i.e. view direction
 		forwardCameraAxis := view.Transform.Affine.
 			Transform(glm.V4f(0, 0, -1, 0)).

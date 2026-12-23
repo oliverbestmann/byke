@@ -477,6 +477,10 @@ func driveCameraSchedules(
 	defer world.RemoveResource(reflect.TypeFor[CurrentView]())
 
 	for _, camera := range cameras {
+		if camera.Camera.Inactive {
+			continue
+		}
+
 		world.InsertResource(CurrentView(camera.EntityId))
 		world.RunSchedule(camera.CameraSchedule.Schedule)
 	}
