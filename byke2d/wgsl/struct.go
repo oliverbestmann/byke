@@ -110,7 +110,7 @@ func (s *StructWriter) appendValue[T any](value T, size int) {
 	s.buf = append(s.buf, bufValue...)
 
 	// add padding if necessary
-	padding := int(unsafe.Sizeof(value)) - size
+	padding := size - int(unsafe.Sizeof(value))
 	if padding > 0 {
 		s.buf = append(s.buf, make([]byte, padding)...)
 	}

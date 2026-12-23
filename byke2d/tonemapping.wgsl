@@ -1,6 +1,6 @@
 import package::byke::fullscreen;
 import package::byke::math;
-import package::byke::color;
+import package::byke::colors;
 
 @vertex
 fn fullscreen_vertex_shader(@builtin(vertex_index)vertex_index: u32) -> fullscreen::FullscreenVertexOutput {
@@ -338,7 +338,7 @@ fn sectional_color_grading(
         levels.x = 1.0;
     } else if level < midtone_range.x + LEVEL_MARGIN {
         levels.y = ((level - midtone_range.x) * LEVEL_MARGIN_DIV) + 0.5;
-        levels.z = 1.0 - levels.y;
+        levels.x = 1.0 - levels.y;
     } else if level < midtone_range.y - LEVEL_MARGIN {
         levels.y = 1.0;
     } else if level < midtone_range.y + LEVEL_MARGIN {
@@ -385,9 +385,9 @@ fn tone_mapping(in: vec4<f32>, in_color_grading: ColorGrading) -> vec4<f32> {
     // an angle, so it needs to be modulo 2π.
     @if(HUE_ROTATE)
     {
-        var hsv = color::rgb_to_hsv(color);
-        hsv.r = (hsv.r + color_grading.hue) % PI_2;
-        color = color::hsv_to_rgb(hsv);
+        var hsv = colors::rgb_to_hsv(color);
+        hsv.r = fract((hsv.r + color_grading.hue) / math::PI_2) * math::PI_2;
+        color = colors::hsv_to_rgb(hsv);
     }
 
     // Perform white balance correction. Conveniently, this is a linear

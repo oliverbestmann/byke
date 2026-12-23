@@ -276,7 +276,7 @@ func (c tonemappingPipelineConfig) Specialize(ctx PipelineContext) RenderPipelin
 	module := ctx.Shader("Tonemapping", tonemappingShader, values)
 
 	bgl := []wgpu.BindGroupLayoutEntry{
-		BindingLayoutBuffer(wgpu.BufferBindingTypeUniform, false), // TOOD true?
+		BindingLayoutBuffer(wgpu.BufferBindingTypeUniform, true),
 		BindingLayoutTexture2D(wgpu.TextureSampleTypeFloat, false),
 		BindingLayoutSampler(wgpu.SamplerBindingTypeFiltering),
 	}
@@ -401,7 +401,7 @@ func tonemappingSystem(
 	})
 
 	pass.SetPipeline(pipeline.Get())
-	pass.SetBindGroup(0, bindGroup, nil)
+	pass.SetBindGroup(0, bindGroup, []uint32{view.ColorGradingOffset.Offset})
 	pass.Draw(3, 1, 0, 0)
 	pass.End()
 
