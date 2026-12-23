@@ -156,7 +156,6 @@ fn spot_shadow(light: SpotLight, position: vec3f, normal: vec3f) -> f32 {
 }
 
 // Returns 0 if the position is in the shadow of the light and 1 if it is lit.
-@if(MESH_SHADOWS)
 // Uses the first (smallest) cascade of the light that contains the position.
 @if(MESH_SHADOWS)
 fn directional_shadow(light: DirectionalLight, position: vec3f, normal: vec3f) -> f32 {
