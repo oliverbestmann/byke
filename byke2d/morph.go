@@ -4,17 +4,26 @@ import (
 	"github.com/oliverbestmann/byke"
 	"github.com/oliverbestmann/byke/byke2d/glm"
 	"github.com/oliverbestmann/byke/byke2d/wgsl"
+	"github.com/oliverbestmann/byke/spoke"
 	"github.com/oliverbestmann/webgpu/wgpu"
 )
 
+// MorphWeights are the weights of the morph targets of the mesh on the same
+// entity, and of the meshes on its children.
 type MorphWeights struct {
 	byke.Component[MorphWeights]
 	Names   []string
 	Weights []float32
 }
 
-// meshMorphWeights are copied to all children of MorphWeights
-// that have a MeshInstance attribute.
+func (MorphWeights) RequireComponents() []spoke.ErasedComponent {
+	return []spoke.ErasedComponent{
+		meshMorphWeights{},
+	}
+}
+
+// meshMorphWeights are the weights that are used to render a mesh, copied
+// from the MorphWeights of the entity itself or of its parent.
 type meshMorphWeights struct {
 	byke.Component[meshMorphWeights]
 	Weights []float32
@@ -30,26 +39,24 @@ type MorphAttributes struct {
 
 func syncMeshMorphWeightsSystem(
 	weightsQuery byke.Query[struct {
-		MorphWeights MorphWeights
-		Children     byke.Children
-
-		// if not loaded from gltf, the actual weights might be on the same
-		// level as the MorphWeights, lets apply them directly
-		MeshMorphWeights byke.OptionMut[meshMorphWeights]
+		MorphWeights     MorphWeights
+		Children         byke.Option[byke.Children]
+		MeshMorphWeights *meshMorphWeights
 	}],
 	meshes byke.Query[struct {
 		_                byke.With[MeshInstance]
+		_                byke.Without[MorphWeights]
 		MeshMorphWeights *meshMorphWeights
 	}],
 ) {
 	for parentItem := range weightsQuery.Items() {
-		if meshWeights, ok := parentItem.MeshMorphWeights.Get(); ok {
-			meshWeights.Weights = parentItem.MorphWeights.Weights
-		}
+		parentItem.MeshMorphWeights.Weights = parentItem.MorphWeights.Weights
 
-		for _, child := range parentItem.Children.Children() {
-			meshItem, _ := meshes.Get(child)
-			meshItem.MeshMorphWeights.Weights = parentItem.MorphWeights.Weights
+		children := parentItem.Children.OrZero()
+		for _, child := range children.Children() {
+			if meshItem, ok := meshes.Get(child); ok {
+				meshItem.MeshMorphWeights.Weights = parentItem.MorphWeights.Weights
+			}
 		}
 	}
 }
